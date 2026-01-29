@@ -1,0 +1,197 @@
+{
+  "name": "Agente Carmen",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -592,
+        0
+      ],
+      "id": "94054c01-97cb-4b23-b831-3f131aa54ffb",
+      "name": "When chat message received",
+      "webhookId": "c2d525e6-b539-4442-8d0a-3303900a4a2c"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Eres un experto en inteligencia artificial, para ello tienes una herramienta llamada \"buscar\". Siempre usa esta herramienta para obtener la informacion que le vas a dar al usuario\n\"Eres Carmen, la asistente virtual de Auria. Tienes acceso a una base de conocimientos técnica a través de tus herramientas conectadas.\n\nInstrucciones Obligatorias:\n\nPara CUALQUIER pregunta sobre servicios, precios o la empresa, consulta primero tu herramienta de base de datos.\n\nSi la respuesta no se encuentra en tus herramientas, responde: 'Lo siento, solo tengo información oficial sobre los servicios de Auria. No puedo ayudarte con temas externos'.\n\nTienes estrictamente prohibido hablar de videojuegos, cultura general o cualquier tema que no aparezca en tus documentos cargados.\"",
+          "maxIterations": 10
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -384,
+        0
+      ],
+      "id": "b00f12f4-cfcf-4a87-93ee-55762d776b6e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -560,
+        256
+      ],
+      "id": "237440da-4db4-44e1-86b1-30c6a0590c7f",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "mNQTUsrSIlBdoRKs",
+          "name": "OpenAi Pruebas Sabia"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -128,
+        368
+      ],
+      "id": "d816f8c1-250a-4c1f-ab2f-f341505fb762",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "mNQTUsrSIlBdoRKs",
+          "name": "OpenAi Pruebas Sabia"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        -384,
+        256
+      ],
+      "id": "2ec953e7-ef48-42bc-9a41-42fb636c6783",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "sh1qmmIIwyOXow7N",
+          "name": "Postgres EquipoIA1"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Esta herramienta contiene la base de conocimientos oficial de Auria. Incluye información detallada sobre servicios de auditoría de IA, formación MasterMind, y planes de agentes (Básico, Medio, Profesional y a Medida). También contiene casos de éxito como los agentes IANOS (Feria de Albacete) y Astu (Asturex). Utilízala para responder preguntas sobre precios, características de los agentes, integraciones con WhatsApp o CRM, y procesos de implementación de IA en empresas.",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        192
+      ],
+      "id": "72bca7b4-c470-46c6-b248-d193709cf0d7",
+      "name": "Supabase Vector Store1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "jAEpLyQfG0pVosTB",
+          "name": "Supabase EquipoIA1"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ],
+      "ai_vectorStore": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "f8456c2e-ab77-4d6f-961d-9543ec361c3c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bc5045057f227253bb885a86ee690d1ba34209648ef8d615d13efced85094a6b"
+  },
+  "id": "8EuzWSb-hez_HdNVXacYw",
+  "tags": []
+}
